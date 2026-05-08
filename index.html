@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#1a1d20" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gym Timer" />
+  <meta name="description" content="Cronómetro minimalista para entrenamiento de gym con control de descanso." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Gym Timer</title>
+</head>
+<body>
+  <main class="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Gym Timer</h1>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- TOTAL SESSION TIME -->
+    <section class="total-card">
+      <span class="label">Tiempo total de sesión</span>
+      <div class="total-time" id="totalTime">00:00</div>
+      <div class="total-meta">
+        <span><i class="dot dot-work"></i>Ejercicio <strong id="metaWork">00:00</strong></span>
+        <span><i class="dot dot-rest"></i>Descanso <strong id="metaRest">00:00</strong></span>
+        <span><i class="dot dot-set"></i>Series <strong id="metaSets">0</strong></span>
+      </div>
+    </section>
+
+    <!-- WARMUP CARD -->
+    <section class="card warmup-card" id="warmupCard">
+      <div class="card-head">
+        <h2>Calentamiento</h2>
+        <span class="pill" id="warmupPill">Listo</span>
+      </div>
+      <div class="warmup-body">
+        <div class="ring" id="warmupRing">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-progress" id="warmupProgress" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-time" id="warmupTime">05:00</div>
+        </div>
+        <div class="warmup-controls">
+          <div class="duration-picker" role="tablist" aria-label="Duración de calentamiento">
+            <button class="chip" data-warmup="300">5 min</button>
+            <button class="chip active" data-warmup="420">7 min</button>
+            <button class="chip" data-warmup="600">10 min</button>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="warmupStartBtn">Empezar</button>
+            <button class="btn ghost" id="warmupResetBtn" disabled>Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXERCISE / WORKOUT CARD -->
+    <section class="card workout-card" id="workoutCard">
+      <div class="card-head">
+        <h2>Ejercicio</h2>
+        <span class="pill state-pill" id="statePill">Idle</span>
+      </div>
+
+      <div class="big-time-wrap">
+        <div class="big-time" id="bigTime">00:00.0</div>
+        <div class="phase-label" id="phaseLabel">Listo para empezar</div>
+      </div>
+
+      <!-- REST PROGRESS BAR -->
+      <div class="rest-bar-wrap" id="restBarWrap">
+        <div class="rest-bar-meta">
+          <span>Descanso</span>
+          <span id="restBarText">00:00 / 02:00</span>
+        </div>
+        <div class="rest-bar-track">
+          <div class="rest-bar-fill" id="restBarFill"></div>
+        </div>
+        <div class="rest-overflow" id="restOverflow">+00:00</div>
+      </div>
+
+      <!-- MAIN ACTION -->
+      <div class="action-row">
+        <button class="btn-action" id="actionBtn">
+          <span class="btn-action-label" id="actionBtnLabel">Empezar</span>
+          <span class="btn-action-sub" id="actionBtnSub">Inicia tu serie</span>
+        </button>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="history">
+        <div class="history-head">
+          <span>Series</span>
+          <button class="text-btn" id="clearHistoryBtn">Limpiar</button>
+        </div>
+        <ul class="history-list" id="historyList">
+          <li class="history-empty">Aún no has registrado ninguna serie.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <button class="btn ghost wide" id="resetSessionBtn">Terminar sesión</button>
+      <p class="hint">Funciona offline · Instálala en tu pantalla de inicio</p>
+    </footer>
+
+  </main>
+
+  <!-- SETTINGS DIALOG -->
+  <div class="modal" id="settingsModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h3 id="settingsTitle">Ajustes</h3>
+        <button class="icon-btn" data-close aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+
+        <div class="setting-block">
+          <label for="restMinutes">Descanso mínimo</label>
+          <div class="stepper">
+            <button class="step-btn" data-step="rest" data-delta="-15">−</button>
+            <div class="stepper-value"><span id="restValue">2:00</span><small>min</small></div>
+            <button class="step-btn" data-step="rest" data-delta="15">+</button>
+          </div>
+          <p class="muted">Tiempo mínimo antes de habilitar la siguiente serie. Si lo superas, el cronómetro sigue contando.</p>
+        </div>
+
+        <div class="setting-block">
+          <label>Sonido al habilitar serie</label>
+          <div class="switch-row">
+            <span class="muted">Avisar cuando esté listo</span>
+            <label class="switch">
+              <input type="checkbox" id="soundToggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <label>Vibración</label>
+          <div class="switch-row">
+            <span class="muted">Vibrar al completar descanso</span>
+            <label class="switch">
+              <input type="checkbox" id="vibrateToggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary wide" data-close>Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
